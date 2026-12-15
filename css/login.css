@@ -157,3 +157,7 @@ footer {
 body { background: linear-gradient(145deg, #edf6ff 0%, #f7fbff 100%); }
 .login-card { box-shadow: 0 16px 50px rgba(32, 90, 140, .09); }
 button:focus-visible { outline: 3px solid #8ac6f1; outline-offset: 3px; }
+
+/* Marca compacta no acesso. */
+.login-brand { max-width:108px; margin:0 auto 12px; }
+.login-brand img { width:100%; height:auto; }

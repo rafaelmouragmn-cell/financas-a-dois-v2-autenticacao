@@ -751,3 +751,7 @@ svg[role="img"] line[stroke="#dde6e0"] { stroke: var(--line); }
 svg[role="img"] text[fill="#64776d"] { fill: var(--muted); }
 button:disabled { opacity: .65; cursor: not-allowed; }
 #nav a.active:hover { background: var(--pale); }
+
+/* Marca compacta: somente o símbolo aprovado, sem texto na imagem. */
+#sidebar .brand { display:flex; align-items:center; justify-content:center; margin: 0 8px 17px; min-height:68px; }
+#sidebar .brand-logo { width:82px; max-width:100%; height:auto; object-fit:contain; }
