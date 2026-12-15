@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const ctx=vm.createContext({console,structuredClone,crypto:globalThis.crypto,acessoMembro:{familia_id:'teste'},supabaseClient:{rpc:async()=>({error:{message:'mock não configurado'}})}});
+for(const path of ['js/model.js','js/database.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8'),ctx);
+(async()=>{
+  const s=vm.runInContext('Finance.demo()',ctx);s.demo=false;ctx.s=s;
+  const encoded=vm.runInContext('DB.encode(s)',ctx);ctx.response={...encoded,revisao:1};
+  const decoded=vm.runInContext('DB.decode(response)',ctx);
+  const reencoded=(()=>{ctx.decoded=decoded;return vm.runInContext('DB.encode(decoded)',ctx)})();
+  assert.equal(JSON.stringify(reencoded),JSON.stringify(encoded),'roundtrip das sete tabelas');
+  assert.ok(encoded.transacoes.filter(t=>t.tipo==='transfer').every(t=>t.categoria_id===null));
+  assert.ok(encoded.contas_fixas.every(t=>t.inicio.endsWith('-01')));
+  assert.equal(vm.runInContext('Finance.balance(s,s.accounts[0].id)',ctx),vm.runInContext('Finance.balance(decoded,decoded.accounts[0].id)',ctx));
+  let remote={...encoded,revisao:4};const calls=[];
+  ctx.supabaseClient.rpc=async(name,args)=>{calls.push([name,args]);if(name==='financas_carregar')return {data:remote};if(args.p_revisao!==remote.revisao)return {error:{code:'40001',message:'CONFLITO_REVISAO'}};remote={...args.p_dados,revisao:remote.revisao+1};return {data:remote.revisao};};
+  await vm.runInContext('DB.load()',ctx);assert.equal(vm.runInContext('DB.revision()',ctx),4);
+  await vm.runInContext('DB.save(decoded)',ctx);assert.equal(vm.runInContext('DB.revision()',ctx),5);
+  assert.equal(calls.at(-1)[1].p_familia,'teste');assert.equal(calls.at(-1)[1].p_revisao,4);
+  remote.revisao=6;await assert.rejects(vm.runInContext('DB.save(decoded)',ctx),e=>e.code==='40001');assert.equal(vm.runInContext('DB.revision()',ctx),5);
+  await vm.runInContext('DB.load()',ctx);assert.equal(vm.runInContext('DB.revision()',ctx),6);
+  ctx.bad={...s,demo:true};assert.throws(()=>vm.runInContext('DB.encode(bad)',ctx),/demonstração/);
+  console.log('OK: mapeamento completo, centavos, transferências, revisão, conflito, bloqueio de demo.');
+})().catch(e=>{console.error(e);process.exitCode=1});

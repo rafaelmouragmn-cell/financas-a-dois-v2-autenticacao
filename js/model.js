@@ -1,6 +1,5 @@
 /* Modelo de dados: valores monetários sempre em centavos inteiros. */
 const Finance = (() => {
-  const key='financas-a-dois-v1';
   const uid=()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const shift=(m,n)=>{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
@@ -17,8 +16,6 @@ const Finance = (() => {
     const str=v=>typeof v==='string', int=v=>Number.isSafeInteger(v), date=v=>str(v)&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v)), acc=new Set(s.accounts.map(x=>x.id)),cats=new Set(s.categories.map(x=>x.id));
     if(!valid(s.accounts,x=>str(x.name)&&['bank','box','investment','credit'].includes(x.type)&&int(x.initial)&&date(x.date)&&str(x.owner)&&str(x.bank)&&(x.type!=='credit'||int(x.limit))&&(x.type!=='investment'||int(x.cost)))||!valid(s.categories,x=>str(x.name)&&['income','expense'].includes(x.type)&&int(x.limit)&&x.limit>=0)||!valid(s.transactions,x=>str(x.description)&&['income','expense','transfer','adjustment'].includes(x.type)&&int(x.amount)&&x.amount>0&&date(x.date)&&acc.has(x.account)&&['paid','pending'].includes(x.status)&&str(x.owner)&&(x.type==='transfer'?acc.has(x.destination)&&x.destination!==x.account:['expense','income'].includes(x.type)?cats.has(x.category):['up','down'].includes(x.direction)))||!valid(s.recurring,x=>str(x.name)&&int(x.amount)&&x.amount>0&&int(x.day)&&x.day>=1&&x.day<=31&&str(x.start)&&/^\d{4}-\d{2}$/.test(x.start)&&cats.has(x.category)&&acc.has(x.account)&&str(x.owner))||!valid(s.goals,x=>str(x.name)&&int(x.target)&&x.target>0&&date(x.deadline)&&acc.has(x.account)&&s.accounts.find(a=>a.id===x.account)?.type==='box')||!str(s.settings.person1)||!str(s.settings.person2)||!int(s.settings.savingGoal))throw Error('Backup contém dados inválidos ou referências ausentes.');return s;
   }
-  function load(){try{const raw=localStorage.getItem(key);return raw?validate(JSON.parse(raw)):fresh()}catch(e){console.warn(e);return fresh()}}
-  function save(s){validate(s);localStorage.setItem(key,JSON.stringify(s))}
   function balance(s,id,asof=today(),includeFuture=false){const a=s.accounts.find(a=>a.id===id);if(!a||a.date>asof&&!includeFuture)return 0;let n=a.initial;for(const t of s.transactions){if(t.status!=='paid'||(!includeFuture&&t.date>asof)||t.date<a.date)continue;if(t.account===id)n+=t.type==='income'?t.amount:t.type==='adjustment'?(t.direction==='up'?t.amount:-t.amount):-t.amount;if(t.type==='transfer'&&t.destination===id)n+=t.amount}return n}
   const transactions=(s,m)=>s.transactions.filter(t=>t.date.startsWith(m));
   function totals(s,m){const list=transactions(s,m).filter(t=>t.status==='paid');const income=list.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense=list.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);return {income,expense,saving:income-expense,rate:income?(income-expense)/income:0}}
@@ -32,6 +29,6 @@ const Finance = (() => {
   ['Reserva de emergência','Viagem a dois','Melhorias na casa'].forEach((name,i)=>s.goals.push({id:uid(),name,account:[box1,box2,box3][i],target:[1200000,400000,200000][i],deadline:shift(m,[6,8,3][i])+'-28'}));
   ['Internet','Energia','Faculdade'].forEach((name,i)=>s.recurring.push({id:uid(),name,amount:[9990,21000,28990][i],day:[18,20,22][i],start:m,category:cat(i===2?'Educação':'Moradia'),account:b,owner:'couple'}));
   [200000,120000,70000,35000,15000,50000,0,0,0,0,110000].forEach((n,i)=>s.categories[i].limit=n);return s}
-  return {uid,today,shift,end,dateAt,money,cents,banks,fresh,load,save,validate,balance,totals,transactions,categoryTotal,scheduled,portfolioCost,demo,key};
+  return {uid,today,shift,end,dateAt,money,cents,banks,fresh,validate,balance,totals,transactions,categoryTotal,scheduled,portfolioCost,demo};
 })();
 if(typeof module!=='undefined')module.exports=Finance;

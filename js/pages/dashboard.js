@@ -3,8 +3,8 @@
 function renderPage() {
     const t=tot(),p=prev(),difference=t.saving-p.saving,catlist=categoryBreakdown(),top=catlist.slice(0,3),rest=sum(catlist.slice(3),x=>x[1]),due=F.scheduled(state,month).filter(r=>!r.paid).sort((a,b)=>a.due.localeCompare(b.due)),pat=total('bank')+total('box')+total('investment')+total('credit');
     if(rest)top.push(['Demais categorias',rest]);
-    preencher('dashboard-1-1', !state.accounts.length?`<div class="notice"><span><b>Bem-vindos!</b> Comecem cadastrando uma conta ou explorem o sistema com dados fictícios.</span>${actions(btn('Cadastrar conta','new-account'),btn('Carregar exemplo','demo','','secondary'))}</div>`:'');
-    preencher('dashboard-2-2', state.demo?`<div class="notice"><span>Modo demonstração · valores fictícios.</span>${btn('Começar do zero','reset','','secondary small')}</div>`:'');
+    preencher('dashboard-1-1', !state.accounts.length?`<div class="notice"><span><b>Bem-vindos!</b> Comecem cadastrando uma conta; os dados serão salvos online.</span>${actions(btn('Cadastrar conta','new-account'))}</div>`:'');
+    preencher('dashboard-2-2', '');
     preencher('patrimonio-liquido-3', metric('Patrimônio líquido',money(pat),'Contas + reservas + investimentos − dívidas',true));
     preencher('receitas-do-mes-4', metric('Receitas do mês',money(t.income),delta(t.income,p.income)));
     preencher('despesas-do-mes-5', metric('Despesas do mês',money(t.expense),delta(t.expense,p.expense),false,t.expense>p.expense));

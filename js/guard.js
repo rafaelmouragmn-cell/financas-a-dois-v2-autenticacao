@@ -1,3 +1,4 @@
+let acessoMembro = null;
 /* Verifica autenticação e vínculo com a família antes de iniciar a interface. */
 async function protegerPagina() {
     document.body.style.visibility = 'hidden';
@@ -21,6 +22,7 @@ async function protegerPagina() {
             return false;
         }
 
+        acessoMembro = {...membro, usuario_id:data.user.id, email:data.user.email};
         return true;
     } catch (error) {
         console.error('Falha ao verificar acesso:', error.message);
@@ -29,5 +31,5 @@ async function protegerPagina() {
     }
 }
 
-// init.js aguarda esta promessa antes de ler e apresentar os dados locais.
+// init.js aguarda esta promessa antes de ler e apresentar os dados online.
 const acessoAutorizado = protegerPagina();

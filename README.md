@@ -1,79 +1,40 @@
-# Finanças a Dois — versão 1.2 — autenticação e páginas separadas
+# Finanças a Dois — V1.3 (online)
 
-Sistema de finanças pessoais para um casal, baseado no protótipo do Figma. HTML5, CSS3 e JavaScript puro; sem necessidade de npm; requer internet para autenticação pelo Supabase e carregamento de sua biblioteca.
+HTML, CSS e JavaScript puro, com 12 páginas protegidas e login separado. Usa Supabase Auth e PostgreSQL para compartilhar os registros financeiros do casal. O código está preparado para hospedagem estática, mas exige os passos de instalação abaixo antes de funcionar online.
 
-## Como abrir no VS Code
+## Instalação: faça nesta ordem
 
-1. Extraia o arquivo ZIP inteiro.
-2. No VS Code, abra a pasta `financas-a-dois-v2` (Arquivo > Abrir Pasta).
-3. Instale a extensão Live Server, se ainda não tiver.
-4. Clique com o botão direito em `login.html` > Open with Live Server. Entre com o usuário cadastrado no Supabase.
-5. No Dashboard, cadastre uma conta ou clique em **Carregar exemplo** para testar os dados fictícios.
+1. Na versão 1.2, exporte um backup JSON em Configurações caso haja registros que queira preservar. Não envie esse backup ao GitHub. Dados de demonstração não devem ser importados.
+2. No projeto Supabase existente (`financas-a-dois`), confirme que as sete tabelas originais e o vínculo do administrador já existem. Não recrie tabelas nem apague dados.
+3. Em SQL Editor > New query, cole todo o arquivo `supabase/migrations/20261215_online.sql` e clique Run. Ao final, devem aparecer `financas_carregar` e `financas_salvar`. A migração acrescenta `familias.revisao` e `membros.nome_exibicao`, cria as duas funções e restringe as gravações diretas. Não apaga dados ao instalar. Não reexecute o schema original depois da migração, pois ele restaura permissões diretas.
+4. No Supabase, abra Edge Functions e crie/deploy uma função chamada **gerenciar-usuarios**. Cole o conteúdo completo de `supabase/functions/gerenciar-usuarios/index.ts` no editor da função e publique. Se a opção estiver disponível, configure **Verify JWT** do gateway como desativado (a função valida cada token com `auth.getUser` antes de verificar o vínculo e o papel de administrador). O `supabase/config.toml` documenta a mesma configuração para deploy via CLI. Use as variáveis de ambiente de servidor `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` fornecidas pelo Supabase. Se não estiverem disponíveis, configure-as exclusivamente no ambiente da função, nunca no site, GitHub ou chat. Não é necessário fornecer chaves secretas para o JavaScript do navegador. Mantenha os cadastros públicos e anônimos desativados.
+5. Extraia esta pasta e abra `login.html` com Live Server, usando o e-mail e a senha já cadastrados. Se a migração não tiver sido aplicada, o site mostra erro de conexão; não cai em armazenamento local. O arquivo `js/supabase.js` mantém URL e chave pública já configuradas. Se alterar o projeto, substitua apenas esses valores públicos.
+6. Faça os testes abaixo com dados fictícios. Após validar, se desejar, importe o backup real em Configurações. A importação substitui o conjunto online inteiro da família após confirmação; exporte um backup online antes e não use demonstrações.
+7. Para publicar, envie os arquivos da pasta extraída (não o ZIP) ao repositório privado. Recomenda-se uma branch e revisão. Na Vercel, importe o repositório, selecione framework Other, raiz da aplicação onde `index.html` fica, sem comando de build. A pasta `supabase/` contém somente o código de instalação; não coloque segredos no repositório. Configure em Supabase Auth > URL Configuration o endereço de produção para fluxos de e-mail. HTTPS é obrigatório para produção. Não insira dados reais antes de validar as permissões de ponta a ponta.
 
-Use Live Server para que todas as páginas compartilhem a mesma origem. Abrir arquivos diretamente pelo protocolo file:// pode gerar armazenamentos diferentes entre páginas. O LocalStorage depende da origem e do perfil de navegador.
+## Funcionamento
 
-## Estrutura (MPA — Multi-Page Application)
+- `js/database.js` traduz o modelo existente para as tabelas relacionais `contas`, `categorias`, `transacoes`, `contas_fixas`, `metas` e `familias`.
+- `financas_carregar` consulta uma única família autorizada em uma operação. `financas_salvar` grava o conjunto da família em uma transação atômica com revisão otimista: alterações concorrentes são rejeitadas e a interface pede para reabrir o formulário. O mecanismo é adequado ao volume pequeno de um casal; cada gravação reescreve os registros da família dentro da transação, preservando IDs e metadados de autoria/data existentes. Para grande volume, migrar para operações incrementais.
+- A interface carrega os dados do banco ao navegar e atualiza em até aproximadamente 20 segundos quando a aba está visível, sem formulário aberto; também verifica ao voltar à aba. Não há cache financeiro em LocalStorage e não há modo offline. Sessão de login e mês de referência podem ser armazenados pelo navegador.
+- Apenas membros autorizados consultam e gravam. As funções `security definer` verificam `auth.uid()` e o vínculo explicitamente, fixam `search_path` e restringem EXECUTE a autenticados. As tabelas mantêm RLS. A autenticação do frontend não é a única proteção.
+- Em Usuários, o administrador vê os membros da própria família e pode cadastrar a segunda pessoa (senha inicial com pelo menos 12 caracteres), editar nome/permissão e excluir acesso. A conta principal (p1) não pode ser removida ou rebaixada pela tela. Um usuário comum pode alterar a própria senha. O nome de exibição do membro e o nome financeiro p1/p2 nas Configurações são independentes. A exclusão remove o vínculo com a família, não apaga a conta global do Supabase Auth nem o histórico financeiro. Para reutilizar um e-mail já existente, é necessário vincular o usuário existente via administração do banco; a tela não faz isso automaticamente.
+- A Edge Function executa as operações privilegiadas somente no servidor, valida token e papel real no banco, não confia em permissões vindas do navegador. Não guarda senhas no PostgreSQL da aplicação ou no código.
+- Categorias padrão aparecem no primeiro carregamento de uma família vazia e são persistidas na primeira gravação. Carregar demonstração e limpar todos os dados foram desativados na versão online. Exportação CSV e backup JSON permanecem.
 
-Cada tela agora tem seu próprio arquivo HTML, com cabeçalho, menu, seções e pontos de atualização dos dados. Os links do menu navegam de verdade entre arquivos; não há roteador por hash. O JavaScript preenche valores, tabelas e listas dinâmicas, sem reconstruir a página inteira.
+## Testes de aceite no Supabase real
 
-```
-financas-a-dois-v2/
-├── login.html             # Autenticação
-├── index.html             # Dashboard
-├── lancamentos.html       # Receitas, despesas e transferências
-├── contas.html            # Contas bancárias
-├── cartoes.html           # Cartões de crédito
-├── contas-fixas.html      # Recorrências
-├── caixinhas.html         # Reservas
-├── metas.html             # Objetivos
-├── investimentos.html    # Carteira
-├── categorias.html        # Categorias e orçamento
-├── relatorios.html        # Comparações
-├── configuracoes.html     # Preferências e backups
-├── css/
-│   ├── global.css         # Tema e componentes visuais
-│   ├── login.css          # Tela de login
-│   └── responsivo.css     # Regras para celulares
-└── js/
-    ├── supabase.js        # Cliente Supabase (chave pública)
-    ├── auth.js            # Login e logout
-    ├── guard.js           # Autenticação e vínculo com família
-    ├── login.js           # Formulário de login
-    ├── model.js           # Dados, armazenamento, cálculos
-    ├── core.js            # Estado compartilhado e renderização
-    ├── components.js      # Tabelas, cartões, gráficos, filtros
-    ├── forms.js           # Formulários e validações
-    ├── actions.js         # Ações, exclusões e exportações
-    ├── init.js            # Eventos comuns e inicialização
-    └── pages/             # Um arquivo JS por tela
-```
+Use dados fictícios: cadastre uma conta de R$ 1.000, receita de R$ 500, despesa de R$ 100 e transfira R$ 400 para uma caixinha. Verifique saldo da conta R$ 1.000, reserva R$ 400 e patrimônio R$ 1.400. Confira as tabelas no Table Editor. Atualize e abra em outro navegador: os registros devem persistir. Faça duas edições simultâneas para testar conflitos. Valide cartões/parcelas, contas fixas, investimentos, metas e categorias. Cadastre um segundo usuário, teste login, edição, remoção de acesso e que não pode administrar se for membro. Tente consultar RPCs com usuário não vinculado e sem login: devem falhar; teste uma família diferente para garantir isolamento. Teste logout e alteração de senha. Exporte backup. Só então utilize dados reais.
 
-Para mudar títulos, seções ou links, edite o HTML da tela. Para mudar seus dados dinâmicos, edite o JS correspondente em `js/pages/`. O CSS global mantém a mesma identidade visual em todas as páginas. O menu e a estrutura do diálogo aparecem em cada HTML, para facilitar o estudo; os comportamentos e estilos são compartilhados.
+## Estrutura
 
-A chave do LocalStorage permanece `financas-a-dois-v1`, igual à versão anterior. Ao trocar de pasta ou endereço, faça um backup JSON da versão antiga e importe na nova em Configurações. O mês selecionado é mantido na navegação da mesma aba via SessionStorage.
+- Páginas HTML independentes, `css/` e `js/pages/` por funcionalidade; `usuarios.html` é nova.
+- `js/model.js`: validações e cálculos em centavos inteiros; `js/core.js`: estado de tela; `js/database.js`: persistência.
+- `js/guard.js`: acesso autenticado e vínculo; `js/auth.js`: login/logout; `js/pages/usuarios.js`: gerenciamento de acesso.
+- `supabase/migrations/20261215_online.sql`: migração para o schema inicial de 7 tabelas.
+- `supabase/functions/gerenciar-usuarios/index.ts`: operações administrativas no servidor.
+- `tests/database.test.cjs`: teste do mapeamento dos dados e revisão com API simulada (`node tests/database.test.cjs`).
 
-## Fluxos de uso
+## Limitações
 
-- Cadastre suas contas com saldo inicial e data de referência. Registre os movimentos posteriores a essa data, evitando contar duas vezes o saldo inicial.
-- Lance despesas, receitas, transferências e ajustes. Selecione categoria, conta, responsável e situação. Pendentes não alteram saldos até serem confirmados.
-- Contas fixas aparecem a cada mês. O botão Pagar gera um lançamento de despesa associado àquele mês. Para desfazer, exclua o pagamento em Lançamentos.
-- Caixinhas e investimentos são registros de saldos separados. Guardar, resgatar e aportar são transferências internas, não despesas.
-- Metas são vinculadas a uma caixinha, sem duplicar seu saldo. Configure o valor desejado e o prazo.
-- Cadastre cartões, limite, fechamento e vencimento. Em Nova compra, informe o valor total e a quantidade de parcelas. O sistema divide o valor em centavos e registra as parcelas nos meses correspondentes. Pagar fatura é uma transferência da conta para o cartão.
-- O fechamento e o vencimento são informações de referência, não existe motor de fechamento de faturas por ciclo; a dívida exibida considera as parcelas com data até o dia de referência e o limite inclui parcelas futuras. Relatórios de compras são por mês de reconhecimento da parcela, não regime de caixa puro.
-- Atualize o valor atual dos investimentos manualmente. A diferença entre valor atual e capital líquido é uma estimativa simples (não é rentabilidade anual, nem calcula IR, taxas ou preços de mercado).
-- Selecione o mês no topo. Os indicadores de receitas e despesas consideram lançamentos confirmados no mês selecionado. Os saldos consideram a data de referência (hoje, para o mês atual; final do mês, para os demais). Registros futuros confirmados são projeções no relatório mensal.
-- Em Configurações, altere os nomes dos responsáveis, defina uma meta mensal, exporte CSV ou JSON e importe um backup.
-
-## Limitações e cuidados
-
-- Esta versão usa Supabase Auth para login e verifica o vínculo com a família, mas os dados financeiros ainda ficam no LocalStorage, sem criptografia ou sincronização. A proteção visual não protege o armazenamento local de quem tem acesso ao mesmo navegador. Não insira senhas, dados completos de cartão ou credenciais bancárias.
-- O sistema não se conecta a bancos. As marcas bancárias são identificações tipográficas simplificadas, não logos oficiais.
-- Dados ficam no navegador e podem ser perdidos ao limpar dados do site, trocar de dispositivo, perfil ou endereço. Faça backups JSON. O CSV serve para análise, não restauração.
-- A opção Carregar demonstração substitui os dados atuais após confirmação. Começar do zero também apaga os dados após confirmação.
-- Ainda é uma versão inicial de uso pessoal; revise os valores e concilie com extratos. Alterações retroativas podem gerar inconsistências de saldo. Não há integração automática, conciliação, controle de concorrência ou armazenamento financeiro remoto.
-- Próxima etapa: integrar os dados financeiros ao PostgreSQL, validar permissões e políticas RLS com usuários reais e implementar sincronização.
-
-## Validação
-
-A refatoração preserva o modelo e as regras financeiras da versão anterior. Os scripts foram verificados com Node.js e os vínculos entre páginas e arquivos foram conferidos. O navegador de testes apresentou restrições de navegação local; valide os fluxos completos via Live Server antes de usar informações reais. O login e a verificação de membro foram integrados; a persistência financeira ainda é local. A autenticação precisa ser testada no projeto Supabase real pelo usuário.
+O projeto continua sem integração bancária automática. Logos de bancos são representações simplificadas. Faturas são baseadas nas parcelas e datas registradas; não há motor de fechamento por ciclo. Rendimentos de investimentos são manuais. Não exponha credenciais, chaves secretas ou backups. A migração e Edge Function precisam ser publicadas e verificadas no seu Supabase real; os testes locais não substituem essa validação de segurança.
