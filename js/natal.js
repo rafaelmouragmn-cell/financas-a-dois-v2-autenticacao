@@ -44,7 +44,8 @@
     }
     function makeSnow() {
         const snow=document.createElement('div');snow.className='festive-snow';snow.setAttribute('aria-hidden','true');
-        for(let i=0;i<42;i++) {
+        const count=matchMedia('(prefers-reduced-motion: reduce)').matches?0:matchMedia('(max-width:760px)').matches?14:28;
+        for(let i=0;i<count;i++) {
             const f=document.createElement('span');f.className='festive-flake'+(i%3===0?' crystal':'');if(i%3===0)f.textContent='❄';
             f.style.setProperty('--x',((i*37+7)%100)+'%');f.style.setProperty('--size',(i%3===0?10+i%9:3+i%5)+'px');f.style.setProperty('--duration',(12+(i*3)%15)+'s');f.style.setProperty('--delay',(-i*2.13)+'s');f.style.setProperty('--drift',((i%2?1:-1)*(24+i%6*13))+'px');snow.append(f);
         }
@@ -79,5 +80,7 @@
     window.addEventListener('storage',e=>{if(e.key===themeKey||e.key===null){dark=read(themeKey)==='dark';applyTheme();}if(e.key===holidayKey||e.key===null){enabled=(read(holidayKey)??(season?read(`financas-natal-${seasonYear}`):null))!=='off';applyHoliday();}});
     // Reaplica a preferência em navegação pelo histórico, inclusive cache de páginas.
     window.addEventListener('pageshow',e=>{if(e.persisted){dark=read(themeKey)==='dark';enabled=(read(holidayKey)??(season?read(`financas-natal-${seasonYear}`):null))!=='off';applyTheme();applyHoliday();}});
+    const pause=()=>root.classList.toggle('animations-paused',document.hidden);
+    document.addEventListener('visibilitychange',pause);pause();
     applyTheme();applyHoliday();
 })();

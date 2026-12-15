@@ -23,7 +23,18 @@ const DB = (()=>{
     metas:s.goals.map(a=>({id:a.id,nome:a.name,conta_id:a.account,valor_meta_centavos:a.target,prazo:a.deadline})),
     transacoes:s.transactions.map(a=>({id:a.id,descricao:a.description,tipo:a.type,valor_centavos:a.amount,data:a.date,conta_id:a.account,destino_id:a.type==='transfer'?a.destination:null,categoria_id:['income','expense'].includes(a.type)?a.category:null,direcao:a.type==='adjustment'?a.direction:null,status:a.status,responsavel:a.owner,conta_fixa_id:a.recurring||null,competencia:a.recurring?a.period+'-01':null,grupo_parcelas:a.installment||null}))};
   }
-  async function load(){const {data,error}=await supabaseClient.rpc('financas_carregar',{p_familia:acessoMembro.familia_id});if(error)throw error;const s=decode(data);revision=num(data.revisao);return s;}
-  async function save(s){if(revision===null)throw Error('Carregue os dados antes de salvar.');const {data,error}=await supabaseClient.rpc('financas_salvar',{p_familia:acessoMembro.familia_id,p_revisao:revision,p_dados:encode(s)});if(error)throw error;revision=num(data);return s;}
-  return {load,save,encode,decode,revision:()=>revision};
+  function accept(d){const s=decode(d);revision=num(d.revisao);return s;}
+  async function sync(force=false){
+    const before=acessoMembro;
+    const {data,error}=await supabaseClient.rpc('financas_sincronizar',{p_familia:before.familia_id,p_revisao:force?null:revision});
+    if(error)throw error;
+    if(!data?.membro||data.membro.familia_id!==before.familia_id||data.membro.usuario_id!==before.usuario_id)throw Object.assign(Error('Acesso negado'),{code:'42501'});
+    const next=data.dados?accept(data.dados):null;
+    if(!next&&(force||num(data.revisao)!==revision))throw Error('Resposta de sincronização inválida.');
+    acessoMembro=data.membro;
+    return {next,memberChanged:['papel','pessoa','email'].some(k=>before[k]!==data.membro[k])};
+  }
+  async function load(){if(dadosIniciais){const d=dadosIniciais;dadosIniciais=null;return accept(d);}return (await sync(true)).next;}
+  async function save(s){if(revision===null)throw Error('Carregue os dados antes de salvar.');const {data,error}=await supabaseClient.rpc('financas_salvar_incremental',{p_familia:acessoMembro.familia_id,p_revisao:revision,p_dados:encode(s)});if(error)throw error;revision=num(data);return s;}
+  return {load,sync,save,encode,decode,revision:()=>revision};
 })();

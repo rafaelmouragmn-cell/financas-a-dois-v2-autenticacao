@@ -98,3 +98,19 @@
 @media print { .festive-garland,.festive-snow,.festive-scene,.appearance-theme { display:none!important; } }
 /* Evita transição de fundo/texto com contraste incorreto ao alternar tema. */
 .input-group input { transition:border-color .2s,box-shadow .2s; }
+
+/* V1.7: indicador leve, sem mostrar registros antes da autorização. */
+#finance-loading { visibility:visible; position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:#f1f7fd; color:#18334c; padding:24px; }
+:root[data-theme="dark"] #finance-loading { background:#101d30;color:#e5effb; }
+.finance-loading-inner { display:grid; gap:14px; width:min(100%,360px); font-size:14px; }
+.finance-loading-brand { font-size:23px;font-weight:700; }
+.finance-skeleton { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.finance-skeleton i { display:block;height:70px;border-radius:12px;background:#d9e8f4;animation:finance-pulse 1.6s ease-in-out infinite alternate; }
+:root[data-theme="dark"] .finance-skeleton i {background:#263b55;}
+@keyframes finance-pulse { from{opacity:.55} to{opacity:1} }
+.festive-flake {filter:none!important;}
+.festive-garland i {box-shadow:0 0 5px var(--light);animation:festive-glow-light 3.8s var(--delay) ease-in-out infinite alternate;}
+@keyframes festive-glow-light { from{opacity:.55} to{opacity:1} }
+.animations-paused .festive-flake,.animations-paused .festive-garland i,.animations-paused .finance-skeleton i {animation-play-state:paused;}
+@media (prefers-reduced-motion:reduce){.festive-garland i,.finance-skeleton i{animation:none;}}
+@media (max-width:760px){.festive-garland i{box-shadow:none;}}

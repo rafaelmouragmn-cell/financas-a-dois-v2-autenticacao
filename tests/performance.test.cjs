@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.join(__dirname,'..');
+const member={familia_id:'family-test',usuario_id:'user-test',papel:'admin',pessoa:'p1',email:'teste@example.test'};
+const calls=[];let remote,denied=false, fail=false;
+const ctx=vm.createContext({console,structuredClone,crypto:globalThis.crypto,acessoMembro:{...member},dadosIniciais:null,supabaseClient:{rpc:async(name,args)=>{calls.push({name,args});if(denied)return {error:{code:'42501'}};if(fail)return {error:{code:'08006'}};if(name==='financas_sincronizar')return {data:{membro:{...member},revisao:remote.revisao,dados:args.p_revisao===remote.revisao?null:remote}};if(name==='financas_salvar_incremental'){if(args.p_revisao!==remote.revisao)return {error:{code:'40001'}};remote={...args.p_dados,revisao:remote.revisao+1};return {data:remote.revisao};}throw Error(name);}}});
+const run=s=>vm.runInContext(s,ctx);
+for(const file of ['js/model.js','js/database.js'])run(fs.readFileSync(path.join(root,file),'utf8'));
+(async()=>{
+  run('var initial=Finance.demo();initial.demo=false;');remote={...run('DB.encode(initial)'),revisao:1};ctx.dadosIniciais=remote;
+  ctx.loaded=await run('DB.load()');assert.equal(calls.length,0);assert.equal(run('DB.revision()'),1);assert.equal(JSON.stringify(run('DB.encode(loaded)')),JSON.stringify(run('DB.encode(initial)')));
+  const stable=await run('DB.sync()');assert.equal(stable.next,null);assert.equal(calls.at(-1).args.p_revisao,1);
+  member.papel='membro';assert.equal((await run('DB.sync()')).memberChanged,true);assert.equal(run('acessoMembro.papel'),'membro');
+  remote={...remote,revisao:2};assert.ok((await run('DB.sync()')).next);assert.equal(run('DB.revision()'),2);
+  await run('DB.save(loaded)');assert.equal(calls.at(-1).name,'financas_salvar_incremental');assert.equal(run('DB.revision()'),3);
+  remote.revisao=4;await assert.rejects(run('DB.save(loaded)'),e=>e.code==='40001');assert.equal(run('DB.revision()'),3);
+  ctx.loaded=await run('DB.load()');assert.equal(run('DB.revision()'),4);assert.equal(calls.at(-1).args.p_revisao,null);
+  fail=true;await assert.rejects(run('DB.sync()'),e=>e.code==='08006');assert.equal(run('DB.revision()'),4);fail=false;
+  denied=true;await assert.rejects(run('DB.sync()'),e=>e.code==='42501');
+  console.log('OK: dados iniciais reaproveitados, sincronização condicional, mudança de papel, gravação, conflito, recuperação e acesso negado (API simulada).');
+})().catch(e=>{console.error(e);process.exitCode=1});
