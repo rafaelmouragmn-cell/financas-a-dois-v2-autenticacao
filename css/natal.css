@@ -1,27 +1,100 @@
-/* Tema sazonal independente. Não altera dados ou regras de autenticação. */
-.christmas-panel { margin: 0 8px 15px; padding: 8px 10px; border-radius: 12px; border: 1px solid #d8e8f7; background: #f7fbff; text-align: center; }
-.christmas-lights { display:flex; align-items:center; justify-content:space-around; height:16px; border-top:1px solid #b7cde0; margin: 3px 0 7px; padding:0 4px; }
-.christmas-lights i { width:6px; height:9px; display:block; background:var(--bulb); border-radius: 2px 2px 50% 50%; box-shadow:0 1px 5px var(--bulb); position:relative; top:-5px; }
-.christmas-greeting { font-size:12px; font-weight:650; line-height:1.4; color:#205a8c; margin:0 0 4px; }
-.christmas-greeting svg { vertical-align:-2px; margin-right:4px; }
-.christmas-toggle { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; height:auto; min-height:28px; padding:4px 7px; margin:0; font:inherit; font-size:11px; font-weight:500; border:1px solid transparent; border-radius:6px; background:transparent; color:#536b82; cursor:pointer; }
-.christmas-toggle:hover { background:#e4f2ff; color:#205a8c; }
-.christmas-toggle:focus-visible { outline:2px solid #246eaf; outline-offset:2px; }
-.christmas-toggle[aria-pressed="false"] { color:#536b82; }
-.christmas-panel:not(.is-on) { padding:0; background:transparent; border-color:transparent; margin-bottom:9px; }
-.christmas-panel:not(.is-on) .christmas-lights, .christmas-panel:not(.is-on) .christmas-greeting { display:none; }
-.christmas-snow { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; visibility:inherit; }
-.christmas-flake { position:absolute; top:-18px; left:var(--x); width:var(--size); height:var(--size); border-radius:50%; background:#84b9e2; opacity:0; animation: christmas-fall var(--duration) var(--delay) linear infinite; }
-@keyframes christmas-fall { 0% { transform:translate3d(0,-10px,0); opacity:0; } 12% {opacity:.35;} 88% {opacity:.35;} 100% { transform:translate3d(var(--drift),calc(100vh + 35px),0); opacity:0;} }
-.login-container .christmas-panel { margin:14px auto 0; max-width:270px; }
-body.christmas-on .login-container { position:relative; z-index:3; }
-body.christmas-on .login-card { box-shadow:0 18px 55px #205a8c15; }
-.christmas-wish { display:flex; align-items:center; gap:12px; padding:14px 17px; margin:0 0 16px; border:1px solid #d6e5f3; border-radius:14px; background:linear-gradient(105deg,#fff,#eef7ff); color:#205a8c; }
-.christmas-wish svg { flex:none; color:#246eaf; }
-.christmas-wish strong { display:block; font-size:14px; margin-bottom:2px; }
-.christmas-wish small { display:block; color:#536b82; font-size:12px; line-height:1.4; }
-@media (max-width:760px) { .christmas-wish { padding:12px; } .christmas-flake:nth-child(n+10) { display:none; } }
-@media (prefers-reduced-motion:reduce) { .christmas-snow { display:none!important; } .christmas-flake { animation:none!important; } }
-@media print { .christmas-panel,.christmas-snow,.christmas-wish { display:none!important; } }
+/* Aparência compartilhada: tema escuro, preferências e efeitos sazonais. */
+:root { --appearance-track:#c2d5e6; --appearance-button:#f3f8fe; --appearance-stroke:#dce8f3; --appearance-focus:#246eaf; --festive-wire:#839fae; --festive-flake:#5ba6db; }
+:root[data-theme="dark"] {
+    color-scheme:dark;
+    --bg:#101a29; --paper:#182638; --dark:#234f7e; --ink:#e7eef8;
+    --muted:#a5b6ca; --primary:#83c5fc; --green:var(--primary); --positive:#73d6ab;
+    --sky:#98d4ff; --pale:#203b55; --line:#33465c; --red:#ff9eaa; --pink:#f095a7;
+    --blue:#77b9f5; --orange:#e9b574;
+    --background:#101a29; --white:#182638; --text:#e7eef8; --border:#33465c; --primary-dark:#205a8c;
+    --appearance-track:#4b647d; --appearance-button:#1c3047; --appearance-stroke:#354b64; --appearance-focus:#8ccaff; --festive-wire:#789bab; --festive-flake:#d6edff;
+}
+:root[data-theme="dark"] body { background:var(--bg); color:var(--ink); }
+:root[data-theme="dark"] #sidebar, :root[data-theme="dark"] .top,
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .metric,
+:root[data-theme="dark"] .notice, :root[data-theme="dark"] dialog { background:var(--paper); color:var(--ink); border-color:var(--line); }
+:root[data-theme="dark"] #sidebar { border-right-color:var(--line); }
+:root[data-theme="dark"] .top { color:var(--muted); }
+:root[data-theme="dark"] .metric.dark { background:linear-gradient(125deg,#245382,#193f66); color:#fff; }
+:root[data-theme="dark"] .metric.dark .label, :root[data-theme="dark"] .metric.dark small { color:#deefff; }
+:root[data-theme="dark"] button { background:#286ba8; color:#fff; }
+:root[data-theme="dark"] button:hover { background:#337dbd; }
+:root[data-theme="dark"] button.secondary, :root[data-theme="dark"] a.secondary { background:var(--paper); color:var(--ink); border-color:var(--line); }
+:root[data-theme="dark"] button.secondary:hover, :root[data-theme="dark"] a.secondary:hover { background:var(--pale); }
+:root[data-theme="dark"] button.danger, :root[data-theme="dark"] .btn-logout { background:#352431; color:var(--red); border-color:#694252; }
+:root[data-theme="dark"] button.danger:hover, :root[data-theme="dark"] .btn-logout:hover { background:#503040; }
+:root[data-theme="dark"] button.icon-btn { background:transparent; color:var(--muted); }
+:root[data-theme="dark"] .pill.pending { color:#ffda9c; background:#493923; }
+:root[data-theme="dark"] .pill.overdue { color:var(--red); background:#492b38; }
+:root[data-theme="dark"] .good { color:var(--positive); }
+:root[data-theme="dark"] .bad { color:var(--red); }
+:root[data-theme="dark"] #toast { background:#245382; color:#fff; }
+:root[data-theme="dark"] dialog::backdrop { background:#030913bc; }
+:root[data-theme="dark"] .login-card { background:var(--paper); border-color:var(--line); box-shadow:0 20px 65px #03081066; }
+:root[data-theme="dark"] .login-container { background:radial-gradient(ellipse at 50% 0%,#18365355,transparent 70%); }
+:root[data-theme="dark"] .input-group input { background:#101d2e; border-color:var(--line); color:var(--ink); }
+:root[data-theme="dark"] .input-group input::placeholder { color:#9bacc1; }
+:root[data-theme="dark"] #message[style*="rgb(220"] { color:var(--red)!important; }
+:root[data-theme="dark"] #message[style*="rgb(24"] { color:var(--positive)!important; }
+:root[data-theme="dark"] button:focus-visible, :root[data-theme="dark"] a:focus-visible, :root[data-theme="dark"] input:focus-visible, :root[data-theme="dark"] select:focus-visible { outline-color:var(--appearance-focus); }
+:root[data-theme="dark"] svg[role="img"] text[fill] { fill:var(--muted); }
+:root[data-theme="dark"] svg[role="img"] line[stroke="#dde6e0"] { stroke:var(--line); }
 
-.christmas-wish[hidden] { display:none; }
+/* Seletor claro/escuro do menu e interruptor de Natal apenas em Configurações. */
+#sidebar .appearance-theme { display:flex; gap:9px; align-items:center; width:calc(100% - 16px); margin:18px 8px 12px; border:1px solid var(--appearance-stroke); background:var(--appearance-button); color:var(--ink); border-radius:10px; padding:10px; font-size:12px; text-align:left; min-height:42px; flex-shrink:0; }
+#sidebar .appearance-theme:hover { background:var(--pale); }
+.appearance-theme svg { width:19px; height:19px; flex:none; color:var(--primary); }
+.appearance-theme .theme-switch, .appearance-switch span { margin-left:auto; display:block; width:34px; height:20px; background:var(--appearance-track); border-radius:20px; position:relative; flex-shrink:0; transition:background .2s; }
+.appearance-theme .theme-switch::after,.appearance-switch span::after { content:""; position:absolute; width:14px; height:14px; left:3px; top:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #0003; transition:transform .2s; }
+.appearance-theme[aria-pressed="true"] .theme-switch, .appearance-switch input:checked+span { background:#347fbd; }
+.appearance-theme[aria-pressed="true"] .theme-switch::after, .appearance-switch input:checked+span::after { transform:translateX(14px); }
+.appearance-row { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--line); margin-top:15px; padding-top:15px; }
+.appearance-label { display:block; font-weight:650; margin-bottom:4px; cursor:pointer; }
+.appearance-switch { position:relative; display:block; flex:none; cursor:pointer; padding:8px; }
+.appearance-switch input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.appearance-switch input:focus-visible+span { outline:3px solid var(--appearance-focus); outline-offset:4px; }
+.appearance-switch span { pointer-events:none; }
+.login-card .login-header { margin-top:24px; padding-top:20px; }
+
+/* Natal: decoração sem caixas de mensagem, sem sobrepor controles. */
+.festive-snow, .festive-scene, .festive-garland { pointer-events:none; user-select:none; }
+.festive-snow { position:fixed; inset:0; z-index:3; overflow:hidden; visibility:inherit; }
+.festive-flake { position:absolute; top:-25px; left:var(--x); width:var(--size); height:var(--size); border-radius:50%; background:var(--festive-flake); opacity:0; animation:festive-fall var(--duration) var(--delay) linear infinite; }
+.festive-flake.crystal { width:auto; height:auto; border-radius:0; background:none; color:var(--festive-flake); font-size:var(--size); line-height:1; }
+@keyframes festive-fall { 0% { transform:translate3d(0,-20px,0);opacity:0; } 12% {opacity:.55;} 85% {opacity:.55;} 100% {transform:translate3d(var(--drift),calc(100vh + 50px),0);opacity:0;} }
+:root[data-theme="dark"] .festive-flake { filter:drop-shadow(0 0 4px #a8d4ff88); }
+.festive-garland { display:flex; align-items:flex-start; justify-content:space-around; border-top:1px solid var(--festive-wire); padding:0 5px; z-index:2; }
+.festive-garland i { position:relative; display:block; width:8px; height:13px; border-radius:2px 2px 55% 55%; background:var(--light); top:var(--hang); box-shadow:0 0 7px 1px var(--light); animation:festive-glow 3.8s var(--delay) ease-in-out infinite alternate; }
+.festive-garland i::before { content:""; position:absolute; width:1px; height:calc(3px + var(--hang)); background:var(--festive-wire); bottom:100%; left:50%; }
+@keyframes festive-glow { from { opacity:.75; box-shadow:0 0 3px var(--light); } to { opacity:1; box-shadow:0 0 12px 2px var(--light); } }
+.christmas-on .top { position:relative; padding-top:15px; }
+.festive-top { position:absolute; top:2px; left:12px; right:12px; }
+.christmas-on #sidebar .brand { position:relative; margin-bottom:27px; padding-bottom:9px; }
+.festive-brand { position:absolute; bottom:-10px; left:0; right:0; }
+.festive-brand i { width:6px;height:9px; }
+.christmas-on .login-container { position:relative; z-index:4; padding-top:44px; padding-bottom:28px; }
+.christmas-on .login-card { position:relative; overflow:hidden; box-shadow:0 24px 80px #205a8c20; }
+:root[data-theme="dark"] .christmas-on .login-card { box-shadow:0 24px 80px #0007; }
+.festive-login { position:absolute; top:10px; left:16px; right:16px; }
+.festive-ceiling { position:fixed; top:3px; left:0; right:0; z-index:5; }
+.festive-scene { position:fixed; width:clamp(125px,22vw,300px); top:15px; opacity:.7; z-index:1; }
+.festive-scene svg { display:block; width:100%; height:auto; }
+.festive-scene.left { left:3vw; }
+.festive-scene.right { right:3vw; transform:scaleX(-1); }
+@media (max-width:760px) {
+    .festive-scene { display:none; }
+    .festive-flake:nth-child(n+23) { display:none; }
+    .festive-top i:nth-child(n+13),.festive-ceiling i:nth-child(n+16) { display:none; }
+    .christmas-on .top { padding-top:12px; }
+    .festive-garland i { width:6px;height:9px; }
+    .appearance-row { gap:10px; }
+    .christmas-on .login-container { padding-top:30px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .festive-flake { animation:none; display:none; }
+    .festive-garland i { animation:none; }
+    .appearance-theme .theme-switch::after,.appearance-switch span::after { transition:none; }
+}
+@media print { .festive-garland,.festive-snow,.festive-scene,.appearance-theme { display:none!important; } }
+/* Evita transição de fundo/texto com contraste incorreto ao alternar tema. */
+.input-group input { transition:border-color .2s,box-shadow .2s; }
