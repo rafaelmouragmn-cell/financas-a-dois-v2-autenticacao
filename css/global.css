@@ -1,16 +1,19 @@
 /* Tema, estrutura e componentes compartilhados. */
 :root {
-    --bg: #f3f6f4;
+    --bg: #f1f7fd;
     --paper: #fff;
-    --dark: #163d30;
-    --ink: #172d25;
-    --muted: #64776d;
-    --green: #187451;
-    --pale: #e4f2e9;
-    --line: #dde6e0;
+    --dark: #205a8c;
+    --ink: #18334c;
+    --muted: #536b82;
+    --primary: #246eaf;
+    --green: var(--primary); /* alias histórico usado pelos componentes */
+    --positive: #187451;
+    --sky: #85c5f5;
+    --pale: #e4f2ff;
+    --line: #dce8f3;
     --red: #b74452;
     --pink: #dca2aa;
-    --blue: #4d78b5;
+    --blue: #408bc6;
     --purple: #820ad1;
     --orange: #bb762c;
     --radius: 14px;
@@ -49,11 +52,11 @@ button {
 }
 
 button:hover {
-    background: #10573d;
+    background: #18558c;
 }
 
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
-    outline: 3px solid #91cbb1;
+    outline: 3px solid #8ac6f1;
     outline-offset: 2px;
 }
 
@@ -95,7 +98,7 @@ button.icon-btn {
     flex-direction: column;
     padding: 24px 12px 20px;
     z-index: 10;
-    border-right: 1px solid #edf0ee;
+    border-right: 1px solid #e7eff7;
     overflow: auto;
 }
 
@@ -322,7 +325,7 @@ p {
 }
 
 .metric.dark .label,.metric.dark small {
-    color: #d5e9de;
+    color: #e0effe;
 }
 
 .metric small.bad,.bad {
@@ -330,7 +333,7 @@ p {
 }
 
 .good {
-    color: var(--green);
+    color: var(--positive);
 }
 
 .card {
@@ -568,7 +571,7 @@ tr:last-child td {
 
 .notice {
     background: #fff;
-    border: 1px dashed #a4c2b1;
+    border: 1px dashed #a9c9e4;
     padding: 12px 16px;
     border-radius: 10px;
     margin: 0 0 16px;
@@ -589,13 +592,13 @@ dialog {
     width: min(720px,calc(100% - 24px));
     padding: 24px;
     color: var(--ink);
-    box-shadow: 0 20px 100px #162c2340;
+    box-shadow: 0 20px 100px #173f6240;
     max-height: 90vh;
     overflow: auto;
 }
 
 dialog::backdrop {
-    background: #142a2380;
+    background: #18334c80;
     backdrop-filter: blur(2px);
 }
 
@@ -716,3 +719,35 @@ button.btn-logout {
 }
 button.btn-logout:hover { background: #fff4f4; }
 button.btn-logout:disabled { opacity: .65; cursor: wait; }
+
+/* Identidade visual — logo aprovada e ícones de navegação locais. */
+#sidebar .brand { margin: 4px 6px 30px; display: block; }
+#sidebar .brand-logo { display: block; width: 100%; max-width: 206px; height: auto; }
+#nav a { gap: 12px; }
+#nav a > span { display: none; }
+#nav a::before {
+    content: ""; display: block; flex: 0 0 19px; width: 19px; height: 19px;
+    background: currentColor; opacity: .78;
+    -webkit-mask: var(--nav-icon) center / contain no-repeat;
+    mask: var(--nav-icon) center / contain no-repeat;
+}
+#nav a.active::before { opacity: 1; }
+#nav a[href="index.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="lancamentos.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207h17m-4-4%204%204-4%204M21%2017H4m4-4-4%204%204%204%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="contas.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%2010%209-6%209%206M4%2010h16M5%2020h14M7%2010v7m5-7v7m5-7v7%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="cartoes.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M3%2010h18m-14%205h3%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="contas-fixas.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%203v4m8-4v4M4%2010h16m-12%204h8m-8%203h5%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="caixinhas.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209h16v11H4zM3%206h18v3H3zM10%2013h4%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="metas.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="investimentos.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203v18h18M6%2016l5-5%204%203%206-8m-5%200h5v5%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="categorias.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h8l10%2010-7%207L4%2011z%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="relatorios.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204v16h16M8%2016v-4m4%204V8m4%208V5%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="configuracoes.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%203v2m0%2014v2M3%2012h2m14%200h2M5.6%205.6%207%207m10%2010%201.4%201.4M18.4%205.6%2017%207M7%2017l-1.4%201.4%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227%22%2F%3E%3C%2Fsvg%3E"); }
+#nav a[href="usuarios.html"] { --nav-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M3%2020v-2a6%206%200%200%201%2012%200v2M16%205a3%203%200%200%201%200%206m2%203a5%205%200%200%201%203%204v2%22%2F%3E%3C%2Fsvg%3E"); }
+
+/* Identidade azul: os gráficos existentes mantêm suas séries e valores. */
+.chart svg rect[fill="#187451"], svg[role="img"] rect[fill="#187451"] { fill: var(--primary); }
+svg[role="img"] line[stroke="#dde6e0"] { stroke: var(--line); }
+svg[role="img"] text[fill="#64776d"] { fill: var(--muted); }
+button:disabled { opacity: .65; cursor: not-allowed; }
+#nav a.active:hover { background: var(--pale); }
